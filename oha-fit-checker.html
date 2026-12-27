@@ -5,194 +5,213 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OHA Fit Checker — Vicenza &amp; Longare</title>
 <meta name="description" content="Check whether a Vicenza rental fits your OHA rent cap and what moving in really costs. Calculated in your browser.">
+<script>try{if(window.self!==window.top)document.documentElement.classList.add("embedded")}catch(e){document.documentElement.classList.add("embedded")}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+/* Token: DESIGN-COMUNE.md v2 (utility Giuliato&Battistin, da Adeguamento_ISTAT_canone.html) */
 :root{
-  --paper:#eef1ef; --surface:#fbfcfb; --ink:#1d2321; --ink-2:#4a524f; --ink-3:#6a716e;
-  --line:#d6dcd9; --line-2:#c1cac6;
-  --accent:#23443b; --accent-ink:#fbfcfb;
-  --ok:#2f5d46; --ok-bg:#e8f0ea; --near:#7a5210; --near-bg:#f6ecd8; --over:#8a2f22; --over-bg:#f6e3df;
-  --r-sm:6px; --r-md:10px; --r-lg:14px;
-  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
-  --ease:cubic-bezier(.16,1,.3,1); --t:180ms;
-  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
-  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --bg:#2C3E50; --deep:#0D1F31;
+  --line:rgba(255,255,255,.16); --line-strong:rgba(255,255,255,.34);
+  --text:rgba(255,255,255,.88); --muted:rgba(255,255,255,.72); --white:#FFFFFF;
+  --teal:#0F766E; --teal-hover:#115E59; --mint:#32D296; --red:#E74C3C; --red-text:#FF9B8F;
+  --sheet:#FFFFFF; --sheet-text:#2C3E50; --sheet-muted:#56677A; --sheet-line:#DCE1E6; --sheet-soft:#F4F6F8;
+  --ok:#115E59; --ok-bg:#E6F4F1; --near:#8A5A00; --near-bg:#FBF1DC; --over:#B03A2E; --over-bg:#FBE9E7;
+  --font-display:'Montserrat','Helvetica Neue',Arial,sans-serif;
+  --font-body:'Open Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --space-1:8px; --space-2:16px; --space-3:24px; --space-4:32px; --space-5:48px;
+  --radius-panel:16px; --radius-field:10px; --radius-pill:9999px;
+  --shadow-panel:0 18px 40px -18px rgba(0,0,0,.55);
+  --shadow-focus:0 0 0 3px rgba(50,210,150,.35);
+  --ease-out:cubic-bezier(.22,1,.36,1);
 }
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);font-variant-numeric:tabular-nums}
-::selection{background:var(--accent);color:var(--accent-ink)}
-a{color:var(--accent);text-underline-offset:3px}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-sm)}
-.wrap{max-width:1040px;margin:0 auto;padding:var(--s5) var(--s4) var(--s7)}
-header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s4);margin-bottom:var(--s6)}
-h1{font:600 clamp(1.75rem,4.5vw,2.5rem)/1.1 var(--serif);letter-spacing:-.02em;margin:0 0 var(--s2);text-wrap:balance}
-.lede{color:var(--ink-2);margin:0;max-width:60ch}
-h2{font:600 1.25rem/1.25 var(--serif);letter-spacing:-.01em;margin:0 0 var(--s4)}
-h3{font-size:.95rem;font-weight:600;margin:0 0 var(--s2)}
-.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:999px;padding:2px;background:var(--surface);flex-shrink:0}
-.seg button{font:inherit;font-size:.875rem;border:0;background:transparent;color:var(--ink-2);padding:6px 14px;border-radius:999px;cursor:pointer;min-height:36px;transition:background var(--t) var(--ease),color var(--t) var(--ease)}
-.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
-.seg button:hover:not([aria-pressed="true"]){color:var(--ink)}
-.modes{margin-bottom:var(--s5)}
-.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s5);align-items:start}
-@media (max-width:820px){.grid{grid-template-columns:1fr}header.top{flex-direction:column-reverse}}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s5)}
-.field{margin-bottom:var(--s4)}
-.field:last-child{margin-bottom:0}
-label,.legend{display:block;font-size:.875rem;font-weight:600;margin-bottom:var(--s1)}
-.hint{display:block;font-size:.8125rem;color:var(--ink-3);margin-top:var(--s1)}
-fieldset{border:0;margin:0 0 var(--s4);padding:0}
-select,input[type=number]{width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line-2);border-radius:var(--r-md);padding:10px 12px;min-height:44px;transition:border-color var(--t) var(--ease)}
-select:hover,input[type=number]:hover{border-color:var(--ink-3)}
-select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-input[aria-invalid="true"]{border-color:var(--over)}
-.money{position:relative}
-.money span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink-3);pointer-events:none}
-.money input{padding-left:28px}
-.radios{display:flex;gap:var(--s2);flex-wrap:wrap}
-.radios label{display:flex;align-items:center;gap:var(--s2);font-weight:400;margin:0;padding:8px 12px;border:1px solid var(--line-2);border-radius:var(--r-md);min-height:44px;cursor:pointer;background:var(--paper)}
-.radios label:has(input:checked){border-color:var(--accent);background:var(--surface);box-shadow:inset 0 0 0 1px var(--accent)}
-.radios input{accent-color:var(--accent);margin:0}
-.err{color:var(--over);font-size:.8125rem;margin-top:var(--s1);min-height:0}
-.verdict{border-radius:var(--r-lg);padding:var(--s5);margin-bottom:var(--s5);border:1px solid transparent}
-.verdict[data-state="inside"]{background:var(--ok-bg);border-color:#c8dccf}
-.verdict[data-state="near"]{background:var(--near-bg);border-color:#e6d2a8}
-.verdict[data-state="over"]{background:var(--over-bg);border-color:#e7c3bb}
-.verdict[data-state="empty"]{background:var(--surface);border-color:var(--line)}
-.tag{display:inline-block;font-size:.8125rem;font-weight:600;padding:2px 10px;border-radius:999px;margin-bottom:var(--s2)}
-[data-state="inside"] .tag{background:var(--ok);color:#fff}
-[data-state="near"] .tag{background:var(--near);color:#fff}
-[data-state="over"] .tag{background:var(--over);color:#fff}
-.verdict .big{font:600 clamp(1.375rem,3.5vw,1.75rem)/1.2 var(--serif);margin:0 0 var(--s2);text-wrap:balance}
-.verdict p{margin:0;color:var(--ink-2)}
-.verdict p+p{margin-top:var(--s2)}
-.block{margin-bottom:var(--s5)}
-.block:last-child{margin-bottom:0}
-table.rows{width:100%;border-collapse:collapse;font-size:.9375rem}
-table.rows th{font-weight:400;text-align:left;color:var(--ink-2);padding:8px 0;border-bottom:1px solid var(--line)}
-table.rows td{text-align:right;padding:8px 0 8px var(--s3);border-bottom:1px solid var(--line);white-space:nowrap}
-table.rows tr.total th,table.rows tr.total td{font-weight:600;color:var(--ink);border-bottom:0;padding-top:var(--s3)}
-.note{font-size:.8125rem;color:var(--ink-3);margin:var(--s2) 0 0}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
-@media (max-width:480px){.split{grid-template-columns:1fr}}
-.box{border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s4);background:var(--paper)}
-.box .amt{font:600 1.375rem/1.2 var(--serif);margin:var(--s1) 0}
-.box p{margin:0;font-size:.8125rem;color:var(--ink-3)}
-.fit-list{list-style:none;margin:0;padding:0}
-.fit-list li{display:flex;justify-content:space-between;gap:var(--s3);padding:8px 0;border-bottom:1px solid var(--line)}
-.fit-list li:last-child{border-bottom:0}
-.fit-list .g{font-weight:600}
-.fit-list .c{color:var(--ink-2);text-align:right}
-.empty{color:var(--ink-3);font-size:.9375rem;margin:0}
-.caveats{margin-top:var(--s6);border-top:1px solid var(--line-2);padding-top:var(--s5)}
-.caveats ul{margin:0;padding-left:1.1em;color:var(--ink-2);font-size:.875rem;max-width:75ch}
-.caveats li+li{margin-top:var(--s2)}
-.close{margin-top:var(--s6);display:flex;justify-content:space-between;align-items:center;gap:var(--s4);flex-wrap:wrap;background:var(--accent);color:var(--accent-ink);border-radius:var(--r-lg);padding:var(--s5)}
-.close p{margin:0;max-width:56ch}
-.close a{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s5);border-radius:var(--r-md);background:var(--surface);color:var(--accent);font-weight:600;text-decoration:none;transition:background var(--t) var(--ease)}
-.close a:hover{background:#e3e9e6}
-.close a:focus-visible{outline-color:var(--accent-ink)}
-footer{margin-top:var(--s5);font-size:.8125rem;color:var(--ink-3)}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;color-scheme:dark;scrollbar-color:var(--line-strong) var(--bg)}
+body{font-family:var(--font-body);font-size:15px;line-height:1.6;margin:0;padding:var(--space-5) var(--space-2) 96px;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+::selection{background:var(--mint);color:var(--deep)}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.container{max-width:960px;margin:0 auto}
+html.embedded body{padding-top:var(--space-2);padding-bottom:var(--space-4)}
+html.embedded .page-head .brand,html.embedded .page-head h1{display:none}
+html.embedded .page-head{margin-bottom:var(--space-3)}
+.page-head{text-align:center;margin-bottom:var(--space-4)}
+.page-head .brand{font-family:var(--font-display);font-size:14px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--muted);margin:0 0 var(--space-2)}
+.page-head h1{font-family:var(--font-display);font-size:clamp(26px,5vw,36px);font-weight:700;letter-spacing:-.01em;line-height:1.15;color:var(--white);margin:0;text-wrap:balance}
+.page-head .subtitle{margin:var(--space-2) auto 0;max-width:60ch;color:var(--muted)}
+.toggles{display:flex;justify-content:center;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-3)}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:3px;background:var(--deep)}
+.seg button{font-family:var(--font-display);font-size:13px;font-weight:600;letter-spacing:.04em;border:0;background:transparent;color:var(--muted);padding:8px 18px;border-radius:var(--radius-pill);cursor:pointer;min-height:40px;transition:background-color .2s var(--ease-out),color .2s var(--ease-out)}
+.seg button[aria-pressed="true"]{background:var(--teal);color:#fff}
+.seg button:hover:not([aria-pressed="true"]){color:var(--white)}
+/* Form: pannello scuro */
+.form-panel{background:var(--deep);border:1px solid var(--line);border-radius:var(--radius-panel);box-shadow:var(--shadow-panel);padding:var(--space-5);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));column-gap:var(--space-5);row-gap:var(--space-4);align-items:start}
+@media (max-width:600px){.form-panel{padding:var(--space-3)}}
+.form-section{border:0;margin:0;padding:0;min-width:0}
+.form-section legend{float:left;width:100%;padding:0 0 var(--space-1);margin:0 0 var(--space-3);border-bottom:1px solid var(--line);font-family:var(--font-display);font-size:17px;font-weight:700;letter-spacing:.01em;line-height:1.3;color:var(--white)}
+.form-section legend+*{clear:both}
+.field+.field{margin-top:var(--space-2)}
+.field label:not(.choice),.choices-label{display:block;margin-bottom:6px;font-weight:600;color:var(--text);font-size:13.5px}
+.field input[type=number],.field select{width:100%;padding:12px 14px;border:1px solid var(--line-strong);border-radius:var(--radius-field);font-family:inherit;font-size:16px;color:var(--white);background:var(--bg);transition:border-color .2s var(--ease-out),box-shadow .2s var(--ease-out);font-variant-numeric:tabular-nums}
+.field select option,.field select optgroup{color:#1B2733;background:#fff}
+.field input::placeholder{color:var(--muted);opacity:.6}
+.field input[type=number]:hover,.field select:hover{border-color:rgba(255,255,255,.55)}
+.field input[type=number]:focus,.field select:focus{border-color:var(--mint);outline:none;box-shadow:var(--shadow-focus)}
+[aria-invalid="true"]{border-color:var(--red)!important}
+.hint{font-size:12.5px;color:var(--muted);margin:5px 0 0;display:block;line-height:1.5}
+.err{font-size:12.5px;color:var(--red-text);margin:5px 0 0;font-weight:600}
+.err:empty{display:none}
+.choices{display:grid;gap:4px}
+.choice{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 4px;font-size:14px;color:var(--text);cursor:pointer;line-height:1.4}
+.choice input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--mint);cursor:pointer}
+/* Risultati: foglio bianco */
+.results-section{margin-top:var(--space-5);background:var(--sheet);color:var(--sheet-muted);padding:var(--space-5);border-radius:var(--radius-panel);box-shadow:var(--shadow-panel);color-scheme:light}
+@media (max-width:600px){.results-section{padding:var(--space-3)}}
+.results-section :focus-visible{outline-color:var(--teal)}
+.empty{margin:0;font-size:15px;color:var(--sheet-muted);text-align:center}
+.verdict{border-radius:var(--radius-field);padding:var(--space-3);margin-bottom:var(--space-4)}
+.verdict[data-state="inside"]{background:var(--ok-bg)}
+.verdict[data-state="near"]{background:var(--near-bg)}
+.verdict[data-state="over"]{background:var(--over-bg)}
+.verdict .tag{margin:0;font-family:var(--font-display);font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+[data-state="inside"] .tag{color:var(--ok)}
+[data-state="near"] .tag{color:var(--near)}
+[data-state="over"] .tag{color:var(--over)}
+.verdict .big{display:block;margin:6px 0 var(--space-1);font-family:var(--font-display);font-size:clamp(22px,4.5vw,30px);font-weight:700;letter-spacing:-.02em;line-height:1.2;color:var(--sheet-text);font-variant-numeric:tabular-nums;text-wrap:balance}
+.verdict p{margin:0;font-size:14.5px;color:var(--sheet-text)}
+.verdict p+p{margin-top:var(--space-1)}
+.results-section h2{font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--sheet-text);margin:0 0 var(--space-2);padding-top:var(--space-4);border-top:1px solid var(--sheet-line)}
+.results-section h3{font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sheet-text);margin:var(--space-3) 0 4px}
+.detail-list{margin:0}
+.detail-list .row{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-2);padding:10px 0;border-bottom:1px solid var(--sheet-line);font-size:14.5px}
+.detail-list dt{color:var(--sheet-muted)}
+.detail-list dd{margin:0;text-align:right;font-weight:600;color:var(--sheet-text);font-variant-numeric:tabular-nums}
+.detail-list .row.strong dt{color:var(--sheet-text);font-weight:700}
+.detail-list .row.strong dd{color:var(--teal-hover);font-weight:700}
+.sheet-note{margin:var(--space-1) 0 0;font-size:13.5px;color:var(--sheet-muted)}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:var(--space-2);margin-top:var(--space-2)}
+.box{background:var(--sheet-soft);border-radius:var(--radius-field);padding:var(--space-2) var(--space-3)}
+.box .lbl{margin:0;font-family:var(--font-display);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--sheet-text)}
+.box .amt{display:block;margin:4px 0 var(--space-1);font-family:var(--font-display);font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--sheet-text);font-variant-numeric:tabular-nums}
+.box p{margin:0;font-size:13px;color:var(--sheet-muted)}
+.fit-list .row dt{color:var(--sheet-text)}
+.fit-list .g{font-weight:700}
+/* Avvertenze e chiusura */
+.caveats{margin-top:var(--space-5)}
+.caveats h2{font-family:var(--font-display);font-size:17px;font-weight:700;color:var(--white);margin:0 0 var(--space-2)}
+.caveats ul{margin:0;padding-left:1.1em;color:var(--text);font-size:14px;max-width:75ch}
+.caveats li+li{margin-top:var(--space-1)}
+.close{margin-top:var(--space-5);padding-top:var(--space-4);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+.close p{margin:0;max-width:56ch;color:var(--text)}
+.btn{font-family:var(--font-display);color:#fff;display:inline-flex;justify-content:center;align-items:center;padding:12px 24px;min-height:48px;border:1px solid transparent;border-radius:var(--radius-pill);font-size:14px;font-weight:600;letter-spacing:.04em;line-height:1.3;text-decoration:none;cursor:pointer;transition:background-color .2s var(--ease-out),transform .15s var(--ease-out)}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn-primary{background:var(--teal)}
+.btn-primary:hover{background:var(--teal-hover)}
+@media (max-width:600px){.close .btn{width:100%}}
+footer{margin-top:var(--space-3);font-size:12.5px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.btn:hover{transform:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div>
-      <h1 data-i18n="title"></h1>
-      <p class="lede" data-i18n="lede"></p>
-    </div>
-    <div class="seg" role="group" aria-label="Language / Lingua">
-      <button type="button" data-lang="en" lang="en">English</button>
-      <button type="button" data-lang="it" lang="it">Italiano</button>
+<div class="container">
+  <header class="page-head">
+    <p class="brand">Giuliato&amp;Battistin</p>
+    <h1 data-i18n="title"></h1>
+    <p class="subtitle" data-i18n="lede"></p>
+    <div class="toggles">
+      <div class="seg" role="group" aria-label="Language / Lingua">
+        <button type="button" data-lang="en" lang="en">English</button>
+        <button type="button" data-lang="it" lang="it">Italiano</button>
+      </div>
+      <div class="seg" role="group" data-i18n-aria="modeGroup">
+        <button type="button" data-mode="member" data-i18n="modeMember"></button>
+        <button type="button" data-mode="owner" data-i18n="modeOwner"></button>
+      </div>
     </div>
   </header>
 
-  <div class="modes">
-    <div class="seg" role="group" data-i18n-aria="modeGroup">
-      <button type="button" data-mode="member" data-i18n="modeMember"></button>
-      <button type="button" data-mode="owner" data-i18n="modeOwner"></button>
-    </div>
-  </div>
-
   <!-- Sezione militare -->
-  <section id="member" class="grid" aria-labelledby="member-h">
-    <form class="panel" id="member-form" novalidate>
-      <h2 id="member-h" data-i18n="memberH"></h2>
-      <div class="field">
-        <label for="grade" data-i18n="grade"></label>
-        <select id="grade"></select>
-      </div>
-      <fieldset>
-        <span class="legend" data-i18n="dependents"></span>
-        <div class="radios">
-          <label><input type="radio" name="dep" value="with" checked><span data-i18n="withDep"></span></label>
-          <label><input type="radio" name="dep" value="without"><span data-i18n="withoutDep"></span></label>
+  <section id="member" aria-labelledby="member-res">
+    <form class="form-panel" id="member-form" novalidate>
+      <fieldset class="form-section">
+        <legend data-i18n="memberH"></legend>
+        <div class="field">
+          <label for="grade" data-i18n="grade"></label>
+          <select id="grade"></select>
+        </div>
+        <div class="field" role="radiogroup" aria-labelledby="dep-l">
+          <span class="choices-label" id="dep-l" data-i18n="dependents"></span>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="dep" value="with" checked><span data-i18n="withDep"></span></label>
+            <label class="choice"><input type="radio" name="dep" value="without"><span data-i18n="withoutDep"></span></label>
+          </div>
+        </div>
+        <div class="field" role="radiogroup" aria-labelledby="ch-l">
+          <span class="choices-label" id="ch-l" data-i18n="channel"></span>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="ch" value="agency" checked><span data-i18n="chAgency"></span></label>
+            <label class="choice"><input type="radio" name="ch" value="homes"><span data-i18n="chHomes"></span></label>
+          </div>
         </div>
       </fieldset>
-      <div class="field">
-        <label for="rent" data-i18n="rent"></label>
-        <div class="money"><span aria-hidden="true">€</span><input id="rent" type="number" inputmode="decimal" min="0" step="10" placeholder="1500" aria-describedby="rent-err"></div>
-        <div class="err" id="rent-err" aria-live="polite"></div>
-      </div>
-      <div class="field">
-        <label for="condo" data-i18n="condo"></label>
-        <div class="money"><span aria-hidden="true">€</span><input id="condo" type="number" inputmode="decimal" min="0" step="5" placeholder="0"></div>
-        <span class="hint" data-i18n="condoHint"></span>
-      </div>
-      <div class="field">
-        <label for="util" data-i18n="util"></label>
-        <div class="money"><span aria-hidden="true">€</span><input id="util" type="number" inputmode="decimal" min="0" step="10"></div>
-        <span class="hint" data-i18n="utilHint"></span>
-      </div>
-      <div class="field">
-        <label for="deposit" data-i18n="deposit"></label>
-        <input id="deposit" type="number" inputmode="decimal" min="0" max="12" step="0.5" value="1">
-        <span class="hint" data-i18n="depositHint"></span>
-      </div>
-      <fieldset>
-        <span class="legend" data-i18n="channel"></span>
-        <div class="radios">
-          <label><input type="radio" name="ch" value="agency" checked><span data-i18n="chAgency"></span></label>
-          <label><input type="radio" name="ch" value="homes"><span data-i18n="chHomes"></span></label>
+      <fieldset class="form-section">
+        <legend data-i18n="costsH"></legend>
+        <div class="field">
+          <label for="rent" data-i18n="rent"></label>
+          <input id="rent" type="number" inputmode="decimal" min="0" step="10" placeholder="1500" aria-describedby="rent-err">
+          <p class="err" id="rent-err" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="condo" data-i18n="condo"></label>
+          <input id="condo" type="number" inputmode="decimal" min="0" step="5" placeholder="0" aria-describedby="condo-h">
+          <span class="hint" id="condo-h" data-i18n="condoHint"></span>
+        </div>
+        <div class="field">
+          <label for="util" data-i18n="util"></label>
+          <input id="util" type="number" inputmode="decimal" min="0" step="10" aria-describedby="util-h">
+          <span class="hint" id="util-h" data-i18n="utilHint"></span>
+        </div>
+        <div class="field">
+          <label for="deposit" data-i18n="deposit"></label>
+          <input id="deposit" type="number" inputmode="decimal" min="0" max="12" step="0.5" value="1" aria-describedby="dep-h">
+          <span class="hint" id="dep-h" data-i18n="depositHint"></span>
         </div>
       </fieldset>
     </form>
 
-    <div aria-live="polite">
-      <div class="verdict" id="verdict" data-state="empty"></div>
-      <div class="panel" id="details" hidden>
-        <div class="block">
-          <h3 data-i18n="budgetH"></h3>
-          <table class="rows" id="budget"></table>
-          <p class="note" id="budget-note"></p>
+    <div class="results-section" aria-live="polite">
+      <h2 id="member-res" class="sr-title" hidden data-i18n="resH"></h2>
+      <div id="verdict" class="verdict" data-state="empty"></div>
+      <div id="details" hidden>
+        <h3 data-i18n="budgetH"></h3>
+        <dl class="detail-list" id="budget"></dl>
+        <p class="sheet-note" id="budget-note"></p>
+        <h3 data-i18n="entryH"></h3>
+        <div class="split">
+          <div class="box"><p class="lbl" data-i18n="upfront"></p><span class="amt" id="upfront"></span><p id="upfront-p"></p></div>
+          <div class="box"><p class="lbl" data-i18n="reimb"></p><span class="amt" id="reimb"></span><p id="reimb-p"></p></div>
         </div>
-        <div class="block">
-          <h3 data-i18n="entryH"></h3>
-          <div class="split">
-            <div class="box"><span data-i18n="upfront"></span><div class="amt" id="upfront"></div><p id="upfront-p"></p></div>
-            <div class="box"><span data-i18n="reimb"></span><div class="amt" id="reimb"></div><p id="reimb-p"></p></div>
-          </div>
-          <p class="note" id="miha-note"></p>
-        </div>
+        <p class="sheet-note" id="miha-note"></p>
       </div>
     </div>
   </section>
 
   <!-- Sezione proprietario -->
-  <section id="owner" class="grid" aria-labelledby="owner-h" hidden>
-    <form class="panel" id="owner-form" novalidate>
-      <h2 id="owner-h" data-i18n="ownerH"></h2>
-      <div class="field">
-        <label for="orent" data-i18n="orent"></label>
-        <div class="money"><span aria-hidden="true">€</span><input id="orent" type="number" inputmode="decimal" min="0" step="10" placeholder="2000" aria-describedby="orent-err"></div>
-        <div class="err" id="orent-err" aria-live="polite"></div>
-        <span class="hint" data-i18n="orentHint"></span>
-      </div>
+  <section id="owner" aria-labelledby="owner-h" hidden>
+    <form class="form-panel" id="owner-form" novalidate>
+      <fieldset class="form-section">
+        <legend id="owner-h" data-i18n="ownerH"></legend>
+        <div class="field">
+          <label for="orent" data-i18n="orent"></label>
+          <input id="orent" type="number" inputmode="decimal" min="0" step="10" placeholder="2000" aria-describedby="orent-err orent-h">
+          <p class="err" id="orent-err" aria-live="polite"></p>
+          <span class="hint" id="orent-h" data-i18n="orentHint"></span>
+        </div>
+      </fieldset>
     </form>
-    <div class="panel" aria-live="polite" id="owner-out"></div>
+    <div class="results-section" aria-live="polite" id="owner-out"></div>
   </section>
 
   <section class="caveats" aria-labelledby="cav-h">
@@ -202,7 +221,7 @@ footer{margin-top:var(--s5);font-size:.8125rem;color:var(--ink-3)}
 
   <section class="close">
     <p data-i18n="closeP"></p>
-    <a id="contact" href="#" data-i18n="closeA"></a>
+    <a id="contact" class="btn btn-primary" href="#" data-i18n="closeA"></a>
   </section>
 
   <footer><p id="foot"></p></footer>
@@ -379,11 +398,11 @@ const I18N = {
     title: "Does this rental fit your OHA?",
     lede: "For U.S. personnel at Caserma Ederle and Del Din, and for Vicenza owners renting to them. The tool compares a rent with the OHA rent cap for Vicenza (IT073) and shows what moving in costs. Everything is calculated in your browser; nothing is sent anywhere.",
     modeGroup: "Who is using the tool", modeMember: "I am renting", modeOwner: "I am an owner",
-    memberH: "Your situation", grade: "Pay grade", dependents: "Dependents",
+    memberH: "Your situation", costsH: "The rental", resH: "Result", grade: "Pay grade", dependents: "Dependents",
     withDep: "With dependents", withoutDep: "Without dependents",
-    rent: "Monthly rent asked by the owner", condo: "Monthly condo fees, if known",
+    rent: "Monthly rent asked by the owner (€)", condo: "Monthly condo fees, if known (€)",
     condoHint: "Shown separately. Ask the Housing Office whether they are covered.",
-    util: "Estimated monthly utilities, optional", utilHint: "Compared with the OHA utility allowance.",
+    util: "Estimated monthly utilities, optional (€)", utilHint: "Compared with the OHA utility allowance.",
     deposit: "Security deposit, in months of rent", depositHint: "USAG Italy notes it is usually one month.",
     channel: "Found through", chAgency: "Real estate agency", chHomes: "homes.mil",
     groups: { E: "Enlisted", W: "Warrant officers", O: "Officers" },
@@ -410,7 +429,7 @@ const I18N = {
     reimbP: "Agency commission: USAG Italy states service members can be reimbursed for all realtor fees. Civilians should check options with CPAC.",
     reimbHomes: "No realtor fees apply through homes.mil.",
     miha: (m) => `For comparison, not added above: MIHA ${m} one-time (DTMO, IT073). USAG Italy lists two: MIHA/Miscellaneous and MIHA/Rent, the latter for one-time fixed costs tied to the rental. Confirm eligibility with the Housing Office.`,
-    ownerH: "Your property", orent: "Monthly rent you plan to ask",
+    ownerH: "Your property", orent: "Monthly rent you plan to ask (€)",
     orentHint: "Shows which pay grades have a rent cap that covers it.",
     oEmpty: "Enter a rent to see the reachable pay grades.",
     oInsideH: "Rent within the cap", oNearH: "At the limit (up to 5% above the cap)",
@@ -434,11 +453,11 @@ const I18N = {
     title: "Questo affitto rientra nell'OHA?",
     lede: "Per il personale USA di Caserma Ederle e Del Din e per i proprietari di Vicenza che affittano a questo personale. Lo strumento confronta un canone con il tetto di affitto OHA per Vicenza (IT073) e mostra quanto costa entrare in casa. Il calcolo avviene nel tuo browser: nessun dato viene inviato.",
     modeGroup: "Chi usa lo strumento", modeMember: "Cerco casa", modeOwner: "Sono proprietario",
-    memberH: "La tua situazione", grade: "Grado", dependents: "Familiari a carico",
+    memberH: "La tua situazione", costsH: "L'affitto", resH: "Risultato", grade: "Grado", dependents: "Familiari a carico",
     withDep: "Con familiari", withoutDep: "Senza familiari",
-    rent: "Canone mensile chiesto dal proprietario", condo: "Spese condominiali mensili, se note",
+    rent: "Canone mensile chiesto dal proprietario (€)", condo: "Spese condominiali mensili, se note (€)",
     condoHint: "Mostrate a parte. Chiedi all'Housing Office se sono coperte.",
-    util: "Utenze mensili stimate, facoltativo", utilHint: "Confrontate con l'utility allowance OHA.",
+    util: "Utenze mensili stimate, facoltativo (€)", utilHint: "Confrontate con l'utility allowance OHA.",
     deposit: "Deposito cauzionale, in mensilità", depositHint: "Secondo USAG Italy è di norma una mensilità.",
     channel: "Trovata tramite", chAgency: "Agenzia immobiliare", chHomes: "homes.mil",
     groups: { E: "Arruolati (E)", W: "Warrant officer (W)", O: "Ufficiali (O)" },
@@ -465,7 +484,7 @@ const I18N = {
     reimbP: "Provvigione di agenzia: secondo USAG Italy i militari hanno diritto al rimborso di tutte le provvigioni. I civili devono verificare le opzioni con il CPAC.",
     reimbHomes: "Tramite homes.mil non si applicano provvigioni.",
     miha: (m) => `A confronto, non sommato sopra: MIHA ${m} una tantum (DTMO, IT073). USAG Italy ne indica due: MIHA/Miscellaneous e MIHA/Rent, quest'ultimo per le spese fisse una tantum legate all'affitto. Verifica il diritto con l'Housing Office.`,
-    ownerH: "Il tuo immobile", orent: "Canone mensile che intendi chiedere",
+    ownerH: "Il tuo immobile", orent: "Canone mensile che intendi chiedere (€)",
     orentHint: "Mostra per quali gradi il tetto OHA copre il canone.",
     oEmpty: "Inserisci un canone per vedere le fasce raggiungibili.",
     oInsideH: "Canone dentro il tetto", oNearH: "Al limite (fino al 5% sopra il tetto)",
@@ -533,7 +552,7 @@ const I18N = {
     const hasDep = document.querySelector('input[name="dep"]:checked').value === "with";
     const viaAgency = document.querySelector('input[name="ch"]:checked').value === "agency";
     if (rent == null || isNaN(rent) || rent === 0) {
-      v.dataset.state = "empty"; v.innerHTML = `<p>${esc(t.empty)}</p>`; det.hidden = true; return;
+      v.dataset.state = "empty"; v.innerHTML = `<p class="empty">${esc(t.empty)}</p>`; det.hidden = true; return;
     }
     const grade = $("grade").value, band = OHA.bandForGrade(grade);
     const r = OHA.check({ grade, hasDependents: hasDep, rent, condo: isNaN(condo) ? 0 : condo,
@@ -542,8 +561,8 @@ const I18N = {
     const x = r.verdict;
     const f = { rent: eur(x.rent), cap: eur(x.cap), margin: eur(x.marginMonthly), oop: eur(x.outOfPocketMonthly), pct: num(x.overPercent) };
     v.dataset.state = x.state;
-    v.innerHTML = `<span class="tag">${esc(t.tag[x.state])}</span>
-      <p class="big">${esc(t.big[x.state](f))}</p>
+    v.innerHTML = `<p class="tag">${esc(t.tag[x.state])}</p>
+      <span class="big">${esc(t.big[x.state](f))}</span>
       <p>${esc(t.capFor(bandLabel(band), hasDep))} ${esc(t.rule)}</p>` +
       (x.state === "inside" ? "" : `<p>${esc(t.oop(eur(x.outOfPocketMonthly), eur(x.outOfPocketAnnual)))}</p>`);
 
@@ -554,8 +573,8 @@ const I18N = {
       rows.push([t.bAllow, eur(b.utilityAllowance)]);
       rows.push([t.bDelta, b.utilityDelta === 0 ? eur(0) : `${eur(Math.abs(b.utilityDelta))} ${b.utilityDelta > 0 ? t.over : t.under}`]);
     }
-    $("budget").innerHTML = rows.map(([k, val]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(val)}</td></tr>`).join("") +
-      `<tr class="total"><th scope="row">${esc(t.bTotal)}</th><td>${esc(eur(b.totalMonthly))}</td></tr>`;
+    $("budget").innerHTML = rows.map(([k, val]) => `<div class="row"><dt>${esc(k)}</dt><dd>${esc(val)}</dd></div>`).join("") +
+      `<div class="row strong"><dt>${esc(t.bTotal)}</dt><dd>${esc(eur(b.totalMonthly))}</dd></div>`;
     $("budget-note").textContent = b.utilitiesIncluded ? t.withUtil : t.noUtil(eur(b.utilityAllowance));
 
     const e = r.entry;
@@ -574,11 +593,11 @@ const I18N = {
     const fit = OHA.ownerFit(rent);
     const byId = Object.fromEntries(OHA_DATA.bands.map((b) => [b.id, b]));
     const list = (items, near) => items.length
-      ? `<ul class="fit-list">${items.map((i) => `<li><span><span class="g">${esc(bandLabel(byId[i.band]))}</span> · ${esc(t.oDep[i.hasDependents])}</span><span class="c">${esc(near ? t.oNearC(eur(i.cap), eur(i.outOfPocketMonthly)) : t.oCap(eur(i.cap)))}</span></li>`).join("")}</ul>`
+      ? `<dl class="detail-list fit-list">${items.map((i) => `<div class="row"><dt><span class="g">${esc(bandLabel(byId[i.band]))}</span> · ${esc(t.oDep[i.hasDependents])}</dt><dd>${esc(near ? t.oNearC(eur(i.cap), eur(i.outOfPocketMonthly)) : t.oCap(eur(i.cap)))}</dd></div>`).join("")}</dl>`
       : `<p class="empty">${esc(t.oNone)}</p>`;
-    out.innerHTML = `<div class="block"><h3>${esc(t.oInsideH)}</h3>${list(fit.inside, false)}</div>` +
-      (fit.near.length ? `<div class="block"><h3>${esc(t.oNearH)}</h3>${list(fit.near, true)}</div>` : "") +
-      `<p class="note">${esc(t.oNote)}</p>`;
+    out.innerHTML = `<h3 style="margin-top:0">${esc(t.oInsideH)}</h3>${list(fit.inside, false)}` +
+      (fit.near.length ? `<h3>${esc(t.oNearH)}</h3>${list(fit.near, true)}` : "") +
+      `<p class="sheet-note">${esc(t.oNote)}</p>`;
   }
 
   function applyLang() {
@@ -608,6 +627,24 @@ const I18N = {
   $("owner-form").addEventListener("input", renderOwner);
   document.querySelectorAll("form").forEach((f) => f.addEventListener("submit", (ev) => ev.preventDefault()));
   applyMode(); applyLang();
+
+  // Altezza per l'iframe del sito (stesso protocollo delle utility esistenti)
+  (function () {
+    if (window.parent === window) return;
+    let last = 0;
+    const send = () => {
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height && height !== last) {
+        last = height;
+        window.parent.postMessage({ source: "gb-calcolatore", type: "height", height }, "*");
+      }
+    };
+    if ("ResizeObserver" in window) new ResizeObserver(send).observe(document.body);
+    window.addEventListener("load", send);
+    document.addEventListener("input", send);
+    document.addEventListener("click", () => requestAnimationFrame(send));
+    send();
+  })();
 })();
 </script>
 </body>
