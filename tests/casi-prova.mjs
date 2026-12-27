@@ -59,4 +59,11 @@ const b = OHA.monthlyBudget({ rent: 1500, condo: 120, utilitiesEstimate: 300, ha
 assert.equal(b.utilityDelta, -1104);
 assert.equal(b.totalMonthly, 1920);
 
+// Termini vietati e riferimenti esterni ammessi (solo Google Fonts e pagine contatti)
+assert.ok(!/free valuation|valutazione gratuita/i.test(html));
+const urls = [...html.matchAll(/https?:\/\/[^\s"'`)<]+/g)].map((m) => m[0]);
+const allowed = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|giuliatobattistin\.it\/(en\/contacts|it\/contatti))/;
+assert.deepEqual(urls.filter((u) => !allowed.test(u)), []);
+assert.ok(Buffer.byteLength(html) < 100 * 1024);
+
 console.log("OK: tutti i casi di prova superati");
