@@ -3,10 +3,210 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OHA Fit Checker — Vicenza</title>
+<title>OHA Fit Checker — Vicenza &amp; Longare</title>
+<meta name="description" content="Check whether a Vicenza rental fits your OHA rent cap and what moving in really costs. Calculated in your browser.">
+<style>
+:root{
+  --paper:#eef1ef; --surface:#fbfcfb; --ink:#1d2321; --ink-2:#4a524f; --ink-3:#6a716e;
+  --line:#d6dcd9; --line-2:#c1cac6;
+  --accent:#23443b; --accent-ink:#fbfcfb;
+  --ok:#2f5d46; --ok-bg:#e8f0ea; --near:#7a5210; --near-bg:#f6ecd8; --over:#8a2f22; --over-bg:#f6e3df;
+  --r-sm:6px; --r-md:10px; --r-lg:14px;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
+  --ease:cubic-bezier(.16,1,.3,1); --t:180ms;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);font-variant-numeric:tabular-nums}
+::selection{background:var(--accent);color:var(--accent-ink)}
+a{color:var(--accent);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-sm)}
+.wrap{max-width:1040px;margin:0 auto;padding:var(--s5) var(--s4) var(--s7)}
+header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s4);margin-bottom:var(--s6)}
+h1{font:600 clamp(1.75rem,4.5vw,2.5rem)/1.1 var(--serif);letter-spacing:-.02em;margin:0 0 var(--s2);text-wrap:balance}
+.lede{color:var(--ink-2);margin:0;max-width:60ch}
+h2{font:600 1.25rem/1.25 var(--serif);letter-spacing:-.01em;margin:0 0 var(--s4)}
+h3{font-size:.95rem;font-weight:600;margin:0 0 var(--s2)}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:999px;padding:2px;background:var(--surface);flex-shrink:0}
+.seg button{font:inherit;font-size:.875rem;border:0;background:transparent;color:var(--ink-2);padding:6px 14px;border-radius:999px;cursor:pointer;min-height:36px;transition:background var(--t) var(--ease),color var(--t) var(--ease)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg button:hover:not([aria-pressed="true"]){color:var(--ink)}
+.modes{margin-bottom:var(--s5)}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s5);align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:1fr}header.top{flex-direction:column-reverse}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s5)}
+.field{margin-bottom:var(--s4)}
+.field:last-child{margin-bottom:0}
+label,.legend{display:block;font-size:.875rem;font-weight:600;margin-bottom:var(--s1)}
+.hint{display:block;font-size:.8125rem;color:var(--ink-3);margin-top:var(--s1)}
+fieldset{border:0;margin:0 0 var(--s4);padding:0}
+select,input[type=number]{width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line-2);border-radius:var(--r-md);padding:10px 12px;min-height:44px;transition:border-color var(--t) var(--ease)}
+select:hover,input[type=number]:hover{border-color:var(--ink-3)}
+select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input[aria-invalid="true"]{border-color:var(--over)}
+.money{position:relative}
+.money span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink-3);pointer-events:none}
+.money input{padding-left:28px}
+.radios{display:flex;gap:var(--s2);flex-wrap:wrap}
+.radios label{display:flex;align-items:center;gap:var(--s2);font-weight:400;margin:0;padding:8px 12px;border:1px solid var(--line-2);border-radius:var(--r-md);min-height:44px;cursor:pointer;background:var(--paper)}
+.radios label:has(input:checked){border-color:var(--accent);background:var(--surface);box-shadow:inset 0 0 0 1px var(--accent)}
+.radios input{accent-color:var(--accent);margin:0}
+.err{color:var(--over);font-size:.8125rem;margin-top:var(--s1);min-height:0}
+.verdict{border-radius:var(--r-lg);padding:var(--s5);margin-bottom:var(--s5);border:1px solid transparent}
+.verdict[data-state="inside"]{background:var(--ok-bg);border-color:#c8dccf}
+.verdict[data-state="near"]{background:var(--near-bg);border-color:#e6d2a8}
+.verdict[data-state="over"]{background:var(--over-bg);border-color:#e7c3bb}
+.verdict[data-state="empty"]{background:var(--surface);border-color:var(--line)}
+.tag{display:inline-block;font-size:.8125rem;font-weight:600;padding:2px 10px;border-radius:999px;margin-bottom:var(--s2)}
+[data-state="inside"] .tag{background:var(--ok);color:#fff}
+[data-state="near"] .tag{background:var(--near);color:#fff}
+[data-state="over"] .tag{background:var(--over);color:#fff}
+.verdict .big{font:600 clamp(1.375rem,3.5vw,1.75rem)/1.2 var(--serif);margin:0 0 var(--s2);text-wrap:balance}
+.verdict p{margin:0;color:var(--ink-2)}
+.verdict p+p{margin-top:var(--s2)}
+.block{margin-bottom:var(--s5)}
+.block:last-child{margin-bottom:0}
+table.rows{width:100%;border-collapse:collapse;font-size:.9375rem}
+table.rows th{font-weight:400;text-align:left;color:var(--ink-2);padding:8px 0;border-bottom:1px solid var(--line)}
+table.rows td{text-align:right;padding:8px 0 8px var(--s3);border-bottom:1px solid var(--line);white-space:nowrap}
+table.rows tr.total th,table.rows tr.total td{font-weight:600;color:var(--ink);border-bottom:0;padding-top:var(--s3)}
+.note{font-size:.8125rem;color:var(--ink-3);margin:var(--s2) 0 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+@media (max-width:480px){.split{grid-template-columns:1fr}}
+.box{border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s4);background:var(--paper)}
+.box .amt{font:600 1.375rem/1.2 var(--serif);margin:var(--s1) 0}
+.box p{margin:0;font-size:.8125rem;color:var(--ink-3)}
+.fit-list{list-style:none;margin:0;padding:0}
+.fit-list li{display:flex;justify-content:space-between;gap:var(--s3);padding:8px 0;border-bottom:1px solid var(--line)}
+.fit-list li:last-child{border-bottom:0}
+.fit-list .g{font-weight:600}
+.fit-list .c{color:var(--ink-2);text-align:right}
+.empty{color:var(--ink-3);font-size:.9375rem;margin:0}
+.caveats{margin-top:var(--s6);border-top:1px solid var(--line-2);padding-top:var(--s5)}
+.caveats ul{margin:0;padding-left:1.1em;color:var(--ink-2);font-size:.875rem;max-width:75ch}
+.caveats li+li{margin-top:var(--s2)}
+.close{margin-top:var(--s6);display:flex;justify-content:space-between;align-items:center;gap:var(--s4);flex-wrap:wrap;background:var(--accent);color:var(--accent-ink);border-radius:var(--r-lg);padding:var(--s5)}
+.close p{margin:0;max-width:56ch}
+.close a{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s5);border-radius:var(--r-md);background:var(--surface);color:var(--accent);font-weight:600;text-decoration:none;transition:background var(--t) var(--ease)}
+.close a:hover{background:#e3e9e6}
+.close a:focus-visible{outline-color:var(--accent-ink)}
+footer{margin-top:var(--s5);font-size:.8125rem;color:var(--ink-3)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 </head>
 <body>
-<!-- Interfaccia: fase 2 (dopo la sosta 1). Questo file contiene per ora solo dati e logica. -->
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1 data-i18n="title"></h1>
+      <p class="lede" data-i18n="lede"></p>
+    </div>
+    <div class="seg" role="group" aria-label="Language / Lingua">
+      <button type="button" data-lang="en" lang="en">English</button>
+      <button type="button" data-lang="it" lang="it">Italiano</button>
+    </div>
+  </header>
+
+  <div class="modes">
+    <div class="seg" role="group" data-i18n-aria="modeGroup">
+      <button type="button" data-mode="member" data-i18n="modeMember"></button>
+      <button type="button" data-mode="owner" data-i18n="modeOwner"></button>
+    </div>
+  </div>
+
+  <!-- Sezione militare -->
+  <section id="member" class="grid" aria-labelledby="member-h">
+    <form class="panel" id="member-form" novalidate>
+      <h2 id="member-h" data-i18n="memberH"></h2>
+      <div class="field">
+        <label for="grade" data-i18n="grade"></label>
+        <select id="grade"></select>
+      </div>
+      <fieldset>
+        <span class="legend" data-i18n="dependents"></span>
+        <div class="radios">
+          <label><input type="radio" name="dep" value="with" checked><span data-i18n="withDep"></span></label>
+          <label><input type="radio" name="dep" value="without"><span data-i18n="withoutDep"></span></label>
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="rent" data-i18n="rent"></label>
+        <div class="money"><span aria-hidden="true">€</span><input id="rent" type="number" inputmode="decimal" min="0" step="10" placeholder="1500" aria-describedby="rent-err"></div>
+        <div class="err" id="rent-err" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="condo" data-i18n="condo"></label>
+        <div class="money"><span aria-hidden="true">€</span><input id="condo" type="number" inputmode="decimal" min="0" step="5" placeholder="0"></div>
+        <span class="hint" data-i18n="condoHint"></span>
+      </div>
+      <div class="field">
+        <label for="util" data-i18n="util"></label>
+        <div class="money"><span aria-hidden="true">€</span><input id="util" type="number" inputmode="decimal" min="0" step="10"></div>
+        <span class="hint" data-i18n="utilHint"></span>
+      </div>
+      <div class="field">
+        <label for="deposit" data-i18n="deposit"></label>
+        <input id="deposit" type="number" inputmode="decimal" min="0" max="12" step="0.5" value="1">
+        <span class="hint" data-i18n="depositHint"></span>
+      </div>
+      <fieldset>
+        <span class="legend" data-i18n="channel"></span>
+        <div class="radios">
+          <label><input type="radio" name="ch" value="agency" checked><span data-i18n="chAgency"></span></label>
+          <label><input type="radio" name="ch" value="homes"><span data-i18n="chHomes"></span></label>
+        </div>
+      </fieldset>
+    </form>
+
+    <div aria-live="polite">
+      <div class="verdict" id="verdict" data-state="empty"></div>
+      <div class="panel" id="details" hidden>
+        <div class="block">
+          <h3 data-i18n="budgetH"></h3>
+          <table class="rows" id="budget"></table>
+          <p class="note" id="budget-note"></p>
+        </div>
+        <div class="block">
+          <h3 data-i18n="entryH"></h3>
+          <div class="split">
+            <div class="box"><span data-i18n="upfront"></span><div class="amt" id="upfront"></div><p id="upfront-p"></p></div>
+            <div class="box"><span data-i18n="reimb"></span><div class="amt" id="reimb"></div><p id="reimb-p"></p></div>
+          </div>
+          <p class="note" id="miha-note"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sezione proprietario -->
+  <section id="owner" class="grid" aria-labelledby="owner-h" hidden>
+    <form class="panel" id="owner-form" novalidate>
+      <h2 id="owner-h" data-i18n="ownerH"></h2>
+      <div class="field">
+        <label for="orent" data-i18n="orent"></label>
+        <div class="money"><span aria-hidden="true">€</span><input id="orent" type="number" inputmode="decimal" min="0" step="10" placeholder="2000" aria-describedby="orent-err"></div>
+        <div class="err" id="orent-err" aria-live="polite"></div>
+        <span class="hint" data-i18n="orentHint"></span>
+      </div>
+    </form>
+    <div class="panel" aria-live="polite" id="owner-out"></div>
+  </section>
+
+  <section class="caveats" aria-labelledby="cav-h">
+    <h2 id="cav-h" data-i18n="cavH"></h2>
+    <ul id="caveats"></ul>
+  </section>
+
+  <section class="close">
+    <p data-i18n="closeP"></p>
+    <a id="contact" href="#" data-i18n="closeA"></a>
+  </section>
+
+  <footer><p id="foot"></p></footer>
+</div>
 
 <script id="oha-config">
 /* =====================================================================
@@ -166,6 +366,248 @@ const OHA = (() => {
   }
 
   return { bandForGrade, capFor, verdict, monthlyBudget, entryCosts, ownerFit, check };
+})();
+</script>
+<script id="oha-i18n">
+/* =====================================================================
+   TESTI EN / IT — nessun numero è scritto qui: tutti vengono dai dati.
+   ===================================================================== */
+const I18N = {
+  en: {
+    locale: "en-US",
+    docTitle: "OHA Fit Checker — Vicenza & Longare",
+    title: "Does this rental fit your OHA?",
+    lede: "For U.S. personnel at Caserma Ederle and Del Din, and for Vicenza owners renting to them. The tool compares a rent with the OHA rent cap for Vicenza (IT073) and shows what moving in costs. Everything is calculated in your browser; nothing is sent anywhere.",
+    modeGroup: "Who is using the tool", modeMember: "I am renting", modeOwner: "I am an owner",
+    memberH: "Your situation", grade: "Pay grade", dependents: "Dependents",
+    withDep: "With dependents", withoutDep: "Without dependents",
+    rent: "Monthly rent asked by the owner", condo: "Monthly condo fees, if known",
+    condoHint: "Shown separately. Ask the Housing Office whether they are covered.",
+    util: "Estimated monthly utilities, optional", utilHint: "Compared with the OHA utility allowance.",
+    deposit: "Security deposit, in months of rent", depositHint: "USAG Italy notes it is usually one month.",
+    channel: "Found through", chAgency: "Real estate agency", chHomes: "homes.mil",
+    groups: { E: "Enlisted", W: "Warrant officers", O: "Officers" },
+    errNeg: "Enter an amount of zero or more.",
+    empty: "Enter the monthly rent to see whether it fits the cap.",
+    tag: { inside: "Within the cap", near: "At the limit", over: "Over the cap" },
+    big: {
+      inside: (v) => `${v.rent} is ${v.margin} below your ${v.cap} rent cap.`,
+      near: (v) => `${v.rent} is ${v.oop} above your ${v.cap} rent cap (+${v.pct}%).`,
+      over: (v) => `${v.rent} is ${v.oop} above your ${v.cap} rent cap (+${v.pct}%).`
+    },
+    capFor: (band, dep) => `Cap for ${band}, ${dep ? "with" : "without"} dependents.`,
+    rule: "OHA reimburses actual rent up to the cap.",
+    oop: (m, y) => `The part above the cap stays with you: ${m} a month, ${y} a year.`,
+    budgetH: "Monthly budget (indicative)",
+    bRent: "Rent", bCondo: "Condo fees", bUtil: "Estimated utilities", bAllow: "OHA utility allowance",
+    bDelta: "Utilities vs allowance", bTotal: "Indicative monthly total",
+    over: "over", under: "under",
+    noUtil: (a) => `Add a utilities estimate to compare it with the ${a} monthly allowance. The total excludes utilities until you do.`,
+    withUtil: "The total includes rent, condo fees and estimated utilities. The allowance is shown for comparison and is not deducted.",
+    entryH: "Move-in costs",
+    upfront: "To pay up front", reimb: "Potentially reimbursable",
+    upfrontP: (d, n, c) => `Deposit ${d} (${n} ${n === "1" ? "month" : "months"})` + (c ? ` + agency commission ${c} (one month + 22% VAT)` : "") + ".",
+    reimbP: "Agency commission: USAG Italy states service members can be reimbursed for all realtor fees. Civilians should check options with CPAC.",
+    reimbHomes: "No realtor fees apply through homes.mil.",
+    miha: (m) => `For comparison, not added above: MIHA ${m} one-time (DTMO, IT073). USAG Italy lists two: MIHA/Miscellaneous and MIHA/Rent, the latter for one-time fixed costs tied to the rental. Confirm eligibility with the Housing Office.`,
+    ownerH: "Your property", orent: "Monthly rent you plan to ask",
+    orentHint: "Shows which pay grades have a rent cap that covers it.",
+    oEmpty: "Enter a rent to see the reachable pay grades.",
+    oInsideH: "Rent within the cap", oNearH: "At the limit (up to 5% above the cap)",
+    oNone: "No pay grade.", oDep: { true: "with dependents", false: "without dependents" },
+    oCap: (c) => `cap ${c}`, oNearC: (c, o) => `cap ${c}, tenant pays ${o}/month`,
+    oNote: "These are reachable pay grades, not an assignment. Every property must be inspected and approved by the USAG Italy Housing Office.",
+    cavH: "Before you sign",
+    caveats: (d) => [
+      `OHA values are those effective on ${d} for Vicenza incl. Longare (IT073). DTMO updates them, and they move with the euro–dollar exchange rate.`,
+      "The property must be inspected and approved by the USAG Italy Housing Office before you sign the lease.",
+      "Through homes.mil no realtor fees apply.",
+      "This tool is indicative. It does not replace confirmation from the Housing Office."
+    ],
+    closeP: "For verified homes in the Vicenza and Longare area, contact Giuliato&Battistin.",
+    closeA: "Contact the agency",
+    foot: (d, v, r) => `OHA data: DTMO OHA Rate Lookup, locality IT073, effective ${d}, verified ${v}, exchange rate ${r}.`
+  },
+  it: {
+    locale: "it-IT",
+    docTitle: "OHA Fit Checker — Vicenza e Longare",
+    title: "Questo affitto rientra nell'OHA?",
+    lede: "Per il personale USA di Caserma Ederle e Del Din e per i proprietari di Vicenza che affittano a questo personale. Lo strumento confronta un canone con il tetto di affitto OHA per Vicenza (IT073) e mostra quanto costa entrare in casa. Il calcolo avviene nel tuo browser: nessun dato viene inviato.",
+    modeGroup: "Chi usa lo strumento", modeMember: "Cerco casa", modeOwner: "Sono proprietario",
+    memberH: "La tua situazione", grade: "Grado", dependents: "Familiari a carico",
+    withDep: "Con familiari", withoutDep: "Senza familiari",
+    rent: "Canone mensile chiesto dal proprietario", condo: "Spese condominiali mensili, se note",
+    condoHint: "Mostrate a parte. Chiedi all'Housing Office se sono coperte.",
+    util: "Utenze mensili stimate, facoltativo", utilHint: "Confrontate con l'utility allowance OHA.",
+    deposit: "Deposito cauzionale, in mensilità", depositHint: "Secondo USAG Italy è di norma una mensilità.",
+    channel: "Trovata tramite", chAgency: "Agenzia immobiliare", chHomes: "homes.mil",
+    groups: { E: "Arruolati (E)", W: "Warrant officer (W)", O: "Ufficiali (O)" },
+    errNeg: "Inserisci un importo pari o superiore a zero.",
+    empty: "Inserisci il canone mensile per vedere se rientra nel tetto.",
+    tag: { inside: "Dentro il tetto", near: "Al limite", over: "Fuori tetto" },
+    big: {
+      inside: (v) => `${v.rent} è ${v.margin} sotto il tetto di ${v.cap}.`,
+      near: (v) => `${v.rent} supera di ${v.oop} il tetto di ${v.cap} (+${v.pct}%).`,
+      over: (v) => `${v.rent} supera di ${v.oop} il tetto di ${v.cap} (+${v.pct}%).`
+    },
+    capFor: (band, dep) => `Tetto per ${band}, ${dep ? "con" : "senza"} familiari.`,
+    rule: "L'OHA rimborsa il canone effettivo fino al tetto.",
+    oop: (m, y) => `La parte sopra il tetto resta a tuo carico: ${m} al mese, ${y} all'anno.`,
+    budgetH: "Budget mensile (indicativo)",
+    bRent: "Canone", bCondo: "Spese condominiali", bUtil: "Utenze stimate", bAllow: "Utility allowance OHA",
+    bDelta: "Utenze rispetto all'allowance", bTotal: "Totale mensile indicativo",
+    over: "sopra", under: "sotto",
+    noUtil: (a) => `Aggiungi una stima delle utenze per confrontarla con l'allowance mensile di ${a}. Fino ad allora il totale esclude le utenze.`,
+    withUtil: "Il totale comprende canone, spese condominiali e utenze stimate. L'allowance è mostrata per confronto e non viene sottratta.",
+    entryH: "Costi di ingresso",
+    upfront: "Da anticipare", reimb: "Potenzialmente rimborsabile",
+    upfrontP: (d, n, c) => `Deposito ${d} (${n} ${"mensilità"})` + (c ? ` + provvigione di agenzia ${c} (un mese + IVA 22%)` : "") + ".",
+    reimbP: "Provvigione di agenzia: secondo USAG Italy i militari hanno diritto al rimborso di tutte le provvigioni. I civili devono verificare le opzioni con il CPAC.",
+    reimbHomes: "Tramite homes.mil non si applicano provvigioni.",
+    miha: (m) => `A confronto, non sommato sopra: MIHA ${m} una tantum (DTMO, IT073). USAG Italy ne indica due: MIHA/Miscellaneous e MIHA/Rent, quest'ultimo per le spese fisse una tantum legate all'affitto. Verifica il diritto con l'Housing Office.`,
+    ownerH: "Il tuo immobile", orent: "Canone mensile che intendi chiedere",
+    orentHint: "Mostra per quali gradi il tetto OHA copre il canone.",
+    oEmpty: "Inserisci un canone per vedere le fasce raggiungibili.",
+    oInsideH: "Canone dentro il tetto", oNearH: "Al limite (fino al 5% sopra il tetto)",
+    oNone: "Nessuna fascia.", oDep: { true: "con familiari", false: "senza familiari" },
+    oCap: (c) => `tetto ${c}`, oNearC: (c, o) => `tetto ${c}, ${o}/mese a carico dell'inquilino`,
+    oNote: "Sono fasce raggiungibili, non un'assegnazione. Ogni immobile deve essere ispezionato e approvato dall'Housing Office USAG Italy.",
+    cavH: "Prima di firmare",
+    caveats: (d) => [
+      `I valori OHA sono quelli efficaci al ${d} per Vicenza incl. Longare (IT073). Il DTMO li aggiorna e variano con il cambio euro–dollaro.`,
+      "L'immobile deve essere ispezionato e approvato dall'Housing Office USAG Italy prima della firma del contratto.",
+      "Tramite homes.mil non si applicano provvigioni.",
+      "Questo strumento è indicativo e non sostituisce la conferma dell'Housing Office."
+    ],
+    closeP: "Per immobili verificati nella zona di Vicenza e Longare, contatta Giuliato&Battistin.",
+    closeA: "Contatta l'agenzia",
+    foot: (d, v, r) => `Dati OHA: DTMO OHA Rate Lookup, località IT073, efficacia ${d}, verifica ${v}, tasso di cambio ${r}.`
+  }
+};
+</script>
+
+<script id="oha-ui">
+/* =====================================================================
+   INTERFACCIA — legge i dati e la logica, nessun calcolo proprio.
+   ===================================================================== */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  let lang = CONFIG.defaultLang, mode = "member";
+  try { const s = localStorage.getItem("oha-lang"); if (s && I18N[s]) lang = s; } catch (_) {}
+
+  const T = () => I18N[lang];
+  const eur = (n) => new Intl.NumberFormat(T().locale, { style: "currency", currency: "EUR", useGrouping: "always", minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(n);
+  const num = (n) => new Intl.NumberFormat(T().locale, { maximumFractionDigits: 4 }).format(n);
+  const date = (iso) => new Intl.DateTimeFormat(T().locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z"));
+  const bandLabel = (b) => b.grades.length > 1 ? `${b.grades[0]} – ${b.grades[b.grades.length - 1]}` : b.grades[0];
+  const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+
+  function readMoney(el, errEl) {
+    const raw = el.value.trim();
+    if (raw === "") { el.removeAttribute("aria-invalid"); if (errEl) errEl.textContent = ""; return null; }
+    const v = Number(raw);
+    if (!isFinite(v) || v < 0) { el.setAttribute("aria-invalid", "true"); if (errEl) errEl.textContent = T().errNeg; return NaN; }
+    el.removeAttribute("aria-invalid"); if (errEl) errEl.textContent = ""; return v;
+  }
+
+  function buildGrades() {
+    const sel = $("grade"), prev = sel.value || "E-5";
+    sel.innerHTML = "";
+    for (const g of ["E", "W", "O"]) {
+      const og = document.createElement("optgroup"); og.label = T().groups[g];
+      for (const b of OHA_DATA.bands) for (const gr of b.grades) {
+        if (gr[0] !== g || !b.verified) continue;
+        const o = document.createElement("option"); o.value = gr; o.textContent = gr; og.appendChild(o);
+      }
+      sel.appendChild(og);
+    }
+    sel.value = prev;
+  }
+
+  function renderMember() {
+    const t = T(), v = $("verdict"), det = $("details");
+    const rent = readMoney($("rent"), $("rent-err"));
+    const condo = readMoney($("condo")) || 0;
+    const util = readMoney($("util"));
+    const dep = readMoney($("deposit"));
+    const hasDep = document.querySelector('input[name="dep"]:checked').value === "with";
+    const viaAgency = document.querySelector('input[name="ch"]:checked').value === "agency";
+    if (rent == null || isNaN(rent) || rent === 0) {
+      v.dataset.state = "empty"; v.innerHTML = `<p>${esc(t.empty)}</p>`; det.hidden = true; return;
+    }
+    const grade = $("grade").value, band = OHA.bandForGrade(grade);
+    const r = OHA.check({ grade, hasDependents: hasDep, rent, condo: isNaN(condo) ? 0 : condo,
+      utilitiesEstimate: util == null || isNaN(util) ? null : util,
+      depositMonths: dep == null || isNaN(dep) ? 1 : dep, viaAgency });
+    const x = r.verdict;
+    const f = { rent: eur(x.rent), cap: eur(x.cap), margin: eur(x.marginMonthly), oop: eur(x.outOfPocketMonthly), pct: num(x.overPercent) };
+    v.dataset.state = x.state;
+    v.innerHTML = `<span class="tag">${esc(t.tag[x.state])}</span>
+      <p class="big">${esc(t.big[x.state](f))}</p>
+      <p>${esc(t.capFor(bandLabel(band), hasDep))} ${esc(t.rule)}</p>` +
+      (x.state === "inside" ? "" : `<p>${esc(t.oop(eur(x.outOfPocketMonthly), eur(x.outOfPocketAnnual)))}</p>`);
+
+    const b = r.budget, rows = [[t.bRent, eur(b.rent)]];
+    if (b.condo) rows.push([t.bCondo, eur(b.condo)]);
+    if (b.utilitiesIncluded) {
+      rows.push([t.bUtil, eur(b.utilitiesEstimate)]);
+      rows.push([t.bAllow, eur(b.utilityAllowance)]);
+      rows.push([t.bDelta, b.utilityDelta === 0 ? eur(0) : `${eur(Math.abs(b.utilityDelta))} ${b.utilityDelta > 0 ? t.over : t.under}`]);
+    }
+    $("budget").innerHTML = rows.map(([k, val]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(val)}</td></tr>`).join("") +
+      `<tr class="total"><th scope="row">${esc(t.bTotal)}</th><td>${esc(eur(b.totalMonthly))}</td></tr>`;
+    $("budget-note").textContent = b.utilitiesIncluded ? t.withUtil : t.noUtil(eur(b.utilityAllowance));
+
+    const e = r.entry;
+    $("upfront").textContent = eur(e.upfrontTotal);
+    $("upfront-p").textContent = t.upfrontP(eur(e.deposit), num(dep == null || isNaN(dep) ? 1 : dep), viaAgency ? eur(e.commission) : "");
+    $("reimb").textContent = eur(e.potentiallyReimbursable);
+    $("reimb-p").textContent = viaAgency ? t.reimbP : t.reimbHomes;
+    $("miha-note").textContent = t.miha(eur(e.miha));
+    det.hidden = false;
+  }
+
+  function renderOwner() {
+    const t = T(), out = $("owner-out");
+    const rent = readMoney($("orent"), $("orent-err"));
+    if (rent == null || isNaN(rent) || rent === 0) { out.innerHTML = `<p class="empty">${esc(t.oEmpty)}</p>`; return; }
+    const fit = OHA.ownerFit(rent);
+    const byId = Object.fromEntries(OHA_DATA.bands.map((b) => [b.id, b]));
+    const list = (items, near) => items.length
+      ? `<ul class="fit-list">${items.map((i) => `<li><span><span class="g">${esc(bandLabel(byId[i.band]))}</span> · ${esc(t.oDep[i.hasDependents])}</span><span class="c">${esc(near ? t.oNearC(eur(i.cap), eur(i.outOfPocketMonthly)) : t.oCap(eur(i.cap)))}</span></li>`).join("")}</ul>`
+      : `<p class="empty">${esc(t.oNone)}</p>`;
+    out.innerHTML = `<div class="block"><h3>${esc(t.oInsideH)}</h3>${list(fit.inside, false)}</div>` +
+      (fit.near.length ? `<div class="block"><h3>${esc(t.oNearH)}</h3>${list(fit.near, true)}</div>` : "") +
+      `<p class="note">${esc(t.oNote)}</p>`;
+  }
+
+  function applyLang() {
+    const t = T();
+    document.documentElement.lang = lang;
+    document.title = t.docTitle;
+    document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t[el.dataset.i18n]; });
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => el.setAttribute("aria-label", t[el.dataset.i18nAria]));
+    document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+    $("contact").href = CONFIG.contactUrl[lang];
+    $("caveats").innerHTML = t.caveats(date(OHA_DATA.effectiveDate)).map((c) => `<li>${esc(c)}</li>`).join("");
+    $("foot").textContent = t.foot(date(OHA_DATA.effectiveDate), date(OHA_DATA.verifiedDate), num(OHA_DATA.roe));
+    buildGrades(); renderMember(); renderOwner();
+  }
+
+  function applyMode() {
+    document.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+    $("member").hidden = mode !== "member"; $("owner").hidden = mode !== "owner";
+  }
+
+  document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => {
+    lang = b.dataset.lang; try { localStorage.setItem("oha-lang", lang); } catch (_) {} applyLang();
+  }));
+  document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => { mode = b.dataset.mode; applyMode(); }));
+  $("member-form").addEventListener("input", renderMember);
+  $("member-form").addEventListener("change", renderMember);
+  $("owner-form").addEventListener("input", renderOwner);
+  document.querySelectorAll("form").forEach((f) => f.addEventListener("submit", (ev) => ev.preventDefault()));
+  applyMode(); applyLang();
 })();
 </script>
 </body>
