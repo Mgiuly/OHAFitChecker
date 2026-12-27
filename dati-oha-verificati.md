@@ -45,3 +45,17 @@ Regolarità osservata su tutte le coppie verificate: affitto senza familiari = 9
 ## Avvertenze d'uso nei dati
 
 I valori sono quelli efficaci al 16 dicembre 2026 e cambiano con gli aggiornamenti DTMO (in genere due volte l'anno) e con il cambio. Ogni file dati nel repository deve riportare data di efficacia, data di verifica e fonte, e la procedura di aggiornamento deve essere documentata nel README.
+
+## Integrazione del 27 dicembre 2026 — gradi Warrant, utility e MIHA
+
+Verifica di Marco Giuliato sullo strumento OHA Rate Lookup DTMO, stessi parametri (IT073, efficacia 16/12/2026). Valori verificati singolarmente per ogni grado:
+
+| Grado | Tetto con familiari | Tetto senza familiari |
+|---|---|---|
+| W-2 | € 1.600 | € 1.440 |
+| W-3 | € 2.000 | € 1.800 |
+| W-4 | € 2.000 | € 1.800 |
+
+- Utility € 1.404 (con familiari) e € 1.053 (senza familiari): confermate come importi MENSILI (tabella «MONTHLY ALLOWANCES» dello strumento).
+- MIHA € 688: confermato in tutte le combinazioni di grado e stato familiare.
+- Con questa integrazione tutti i gradi W-1…W-5 sono verificati, con e senza familiari.
