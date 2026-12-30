@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* Token: DESIGN-COMUNE.md v2 (utility Giuliato&Battistin, da Adeguamento_ISTAT_canone.html) */
+:root { --ease-premium: cubic-bezier(0.22, 1, 0.36, 1); --ease-soft: cubic-bezier(0.33, 1, 0.68, 1); }
 :root{
   --bg:#2C3E50; --deep:#0D1F31;
   --line:rgba(255,255,255,.16); --line-strong:rgba(255,255,255,.34);
@@ -45,7 +46,7 @@ html.embedded .page-head{margin-bottom:var(--space-3)}
 .page-head .subtitle{margin:var(--space-2) auto 0;max-width:60ch;color:var(--muted)}
 .toggles{display:flex;justify-content:center;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-3)}
 .seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:3px;background:var(--deep)}
-.seg button{font-family:var(--font-display);font-size:13px;font-weight:600;letter-spacing:.04em;border:0;background:transparent;color:var(--muted);padding:8px 18px;border-radius:var(--radius-pill);cursor:pointer;min-height:40px;transition:background-color .2s var(--ease-out),color .2s var(--ease-out)}
+.seg button{font-family:var(--font-display);font-size:13px;font-weight:600;letter-spacing:.04em;border:0;background:transparent;color:var(--muted);padding:8px 18px;border-radius:var(--radius-pill);cursor:pointer;min-height:40px;transition:background-color .2s var(--ease-premium),color .2s var(--ease-premium)}
 .seg button[aria-pressed="true"]{background:var(--teal);color:#fff}
 .seg button:hover:not([aria-pressed="true"]){color:var(--white)}
 /* Form: pannello scuro */
@@ -56,7 +57,7 @@ html.embedded .page-head{margin-bottom:var(--space-3)}
 .form-section legend+*{clear:both}
 .field+.field{margin-top:var(--space-2)}
 .field label:not(.choice),.choices-label{display:block;margin-bottom:6px;font-weight:600;color:var(--text);font-size:13.5px}
-.field input[type=number],.field select{width:100%;padding:12px 14px;border:1px solid var(--line-strong);border-radius:var(--radius-field);font-family:inherit;font-size:16px;color:var(--white);background:var(--bg);transition:border-color .2s var(--ease-out),box-shadow .2s var(--ease-out);font-variant-numeric:tabular-nums}
+.field input[type=number],.field select{width:100%;padding:12px 14px;border:1px solid var(--line-strong);border-radius:var(--radius-field);font-family:inherit;font-size:16px;color:var(--white);background:var(--bg);transition:border-color .2s var(--ease-premium),box-shadow .2s var(--ease-premium);font-variant-numeric:tabular-nums}
 .field select option,.field select optgroup{color:#1B2733;background:#fff}
 .field input::placeholder{color:var(--muted);opacity:.6}
 .field input[type=number]:hover,.field select:hover{border-color:rgba(255,255,255,.55)}
@@ -69,7 +70,7 @@ html.embedded .page-head{margin-bottom:var(--space-3)}
 .choice{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 4px;font-size:14px;color:var(--text);cursor:pointer;line-height:1.4}
 .choice input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--mint);cursor:pointer}
 /* Risultati: foglio bianco */
-.results-section{margin-top:var(--space-5);background:var(--sheet);color:var(--sheet-muted);padding:var(--space-5);border-radius:var(--radius-panel);box-shadow:var(--shadow-panel);color-scheme:light}
+.results-section{transition:all .35s var(--ease-premium);margin-top:var(--space-5);background:var(--sheet);color:var(--sheet-muted);padding:var(--space-5);border-radius:var(--radius-panel);box-shadow:var(--shadow-panel);color-scheme:light}
 @media (max-width:600px){.results-section{padding:var(--space-3)}}
 .results-section :focus-visible{outline-color:var(--teal)}
 .empty{margin:0;font-size:15px;color:var(--sheet-muted);text-align:center}
@@ -108,12 +109,13 @@ html.embedded .page-head{margin-bottom:var(--space-3)}
 .caveats li+li{margin-top:var(--space-1)}
 .close{margin-top:var(--space-5);padding-top:var(--space-4);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);flex-wrap:wrap}
 .close p{margin:0;max-width:56ch;color:var(--text)}
-.btn{font-family:var(--font-display);color:#fff;display:inline-flex;justify-content:center;align-items:center;padding:12px 24px;min-height:48px;border:1px solid transparent;border-radius:var(--radius-pill);font-size:14px;font-weight:600;letter-spacing:.04em;line-height:1.3;text-decoration:none;cursor:pointer;transition:background-color .2s var(--ease-out),transform .15s var(--ease-out)}
+.btn{font-family:var(--font-display);color:#fff;display:inline-flex;justify-content:center;align-items:center;padding:12px 24px;min-height:48px;border:1px solid transparent;border-radius:var(--radius-pill);font-size:14px;font-weight:600;letter-spacing:.04em;line-height:1.3;text-decoration:none;cursor:pointer;transition:background-color .2s var(--ease-premium),transform .15s var(--ease-premium)}
 .btn:hover{transform:translateY(-1px)}
 .btn:active{transform:translateY(0)}
 .btn-primary{background:var(--teal)}
 .btn-primary:hover{background:var(--teal-hover)}
-@media (max-width:600px){.close .btn{width:100%}}
+.close-actions{display:flex;gap:var(--space-2);flex-wrap:wrap}
+@media (max-width:600px){.close-actions{width:100%}.close .btn{width:100%}}
 footer{margin-top:var(--space-3);font-size:12.5px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.btn:hover{transform:none}}
 </style>
@@ -225,7 +227,10 @@ footer{margin-top:var(--space-3);font-size:12.5px;color:var(--muted)}
 
   <section class="close">
     <p data-i18n="closeP"></p>
-    <a id="contact" class="btn btn-primary" href="#" data-i18n="closeA"></a>
+    <div class="close-actions">
+      <a id="cta-cal" class="btn btn-primary" href="#" target="_top" rel="noopener" data-i18n="closeCal"></a>
+      <a id="cta-wa" class="btn btn-primary" href="#" target="_top" rel="noopener" data-i18n="closeWa"></a>
+    </div>
   </section>
 
   <footer><p id="foot"></p></footer>
@@ -236,9 +241,10 @@ footer{margin-top:var(--space-3);font-size:12.5px;color:var(--muted)}
    CONFIGURAZIONE — modificabile senza toccare la logica
    ===================================================================== */
 const CONFIG = {
-  contactUrl: {
-    en: "https://giuliatobattistin.it/en/contacts",
-    it: "https://giuliatobattistin.it/it/contatti"
+  calUrl: "https://cal.com/marco-giuliato-rhqsn0/primo-contatto-informativo",
+  waUrl: {
+    en: "https://wa.me/390444525447?text=Hello%2C%20I%20have%20just%20used%20the%20OHA%20Fit%20Checker%20on%20your%20website%20and%20I%20would%20like%20to%20talk%20about%20it.",
+    it: "https://wa.me/390444525447?text=Buongiorno%2C%20ho%20usato%20lo%20strumento%20%C2%ABOHA%20Fit%20Checker%C2%BB%20sul%20vostro%20sito%20e%20vorrei%20parlarne."
   },
   defaultLang: "en",
   // Soglia "al limite": canone fino al 5% sopra il tetto (SPEC-CLI.md, funzione 2)
@@ -282,8 +288,8 @@ const OHA_DATA = {
     { id: "W3",     grades: ["W-3"],                                   rent: { with: 2000, without: 1800 }, verified: true },
     { id: "W4",     grades: ["W-4"],                                   rent: { with: 2000, without: 1800 }, verified: true },
     { id: "W5",     grades: ["W-5"],                                   rent: { with: 2200, without: 1980 }, verified: true },
-    { id: "O1-O3",  grades: ["O-1","O-2","O-3"],                       rent: { with: 1600, without: 1440 }, verified: true },
-    { id: "O4",     grades: ["O-4"],                                   rent: { with: 2000, without: 1800 }, verified: true },
+    { id: "O1-O3",  grades: ["O-1","O-2","O-3","O-1E","O-2E"], label: "O-1 – O-3 (incl. O-1E, O-2E)", rent: { with: 1600, without: 1440 }, verified: true },
+    { id: "O4",     grades: ["O-4","O-3E"], label: "O-4 / O-3E",           rent: { with: 2000, without: 1800 }, verified: true },
     { id: "O5+",    grades: ["O-5","O-6","O-7","O-8","O-9","O-10"],    rent: { with: 2200, without: 1980 }, verified: true }
   ]
 };
@@ -448,7 +454,7 @@ const I18N = {
       "This tool is indicative. It does not replace confirmation from the Housing Office."
     ],
     closeP: "For verified homes in the Vicenza and Longare area, contact Giuliato&Battistin.",
-    closeA: "Contact the agency",
+    closeCal: "Book an introductory call (15 min)", closeWa: "Message us on WhatsApp",
     foot: (d, v, r) => `OHA data: DTMO OHA Rate Lookup, locality IT073, effective ${d}, verified ${v}, exchange rate ${r}.`
   },
   it: {
@@ -503,7 +509,7 @@ const I18N = {
       "Questo strumento è indicativo e non sostituisce la conferma dell'Housing Office."
     ],
     closeP: "Per immobili verificati nella zona di Vicenza e Longare, contatta Giuliato&Battistin.",
-    closeA: "Contatta l'agenzia",
+    closeCal: "Prenota un primo contatto informativo (15 minuti)", closeWa: "Scrivici su WhatsApp",
     foot: (d, v, r) => `Dati OHA: DTMO OHA Rate Lookup, località IT073, efficacia ${d}, verifica ${v}, tasso di cambio ${r}.`
   }
 };
@@ -524,7 +530,8 @@ const I18N = {
   const eur = (n) => new Intl.NumberFormat(T().locale, { style: "currency", currency: "EUR", useGrouping: "always", minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(n);
   const num = (n) => new Intl.NumberFormat(T().locale, { maximumFractionDigits: 4 }).format(n);
   const date = (iso) => new Intl.DateTimeFormat(T().locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z"));
-  const bandLabel = (b) => b.grades.length > 1 ? `${b.grades[0]} – ${b.grades[b.grades.length - 1]}` : b.grades[0];
+  let lastCap = null;
+  const bandLabel = (b) => b.label ? b.label : b.grades.length > 1 ? `${b.grades[0]} – ${b.grades[b.grades.length - 1]}` : b.grades[0];
   const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
 
   function readMoney(el, errEl) {
@@ -568,10 +575,13 @@ const I18N = {
     const f = { rent: eur(x.rent), cap: eur(x.cap), margin: eur(x.marginMonthly), oop: eur(x.outOfPocketMonthly), pct: num(x.overPercent) };
     v.dataset.state = x.state;
     v.innerHTML = `<p class="tag">${esc(t.tag[x.state])}</p>
-      <span class="big">${esc(t.big[x.state](f))}</span>
+      <span class="big" id="big-figure"></span>
       <p>${esc(t.capFor(bandLabel(band), hasDep))} ${esc(t.rule)}</p>` +
       (x.state === "inside" ? "" : `<p>${esc(t.oop(eur(x.outOfPocketMonthly), eur(x.outOfPocketAnnual)))}</p>`);
 
+    const bigFmt = (val) => t.big[x.state](Object.assign({}, f, { cap: eur(val === x.cap ? val : Math.round(val)) }));
+    GBMotion.animateNumber($("big-figure"), x.cap, { format: bigFmt, from: typeof lastCap === "number" ? lastCap : undefined });
+    lastCap = x.cap;
     const b = r.budget, rows = [[t.bRent, eur(b.rent)]];
     if (b.condo) rows.push([t.bCondo, eur(b.condo)]);
     if (b.utilitiesIncluded) {
@@ -613,7 +623,7 @@ const I18N = {
     document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t[el.dataset.i18n]; });
     document.querySelectorAll("[data-i18n-aria]").forEach((el) => el.setAttribute("aria-label", t[el.dataset.i18nAria]));
     document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
-    $("contact").href = CONFIG.contactUrl[lang];
+    $("cta-cal").href = CONFIG.calUrl; $("cta-wa").href = CONFIG.waUrl[lang];
     $("caveats").innerHTML = t.caveats(date(OHA_DATA.effectiveDate)).map((c) => `<li>${esc(c)}</li>`).join("");
     $("foot").textContent = t.foot(date(OHA_DATA.effectiveDate), date(OHA_DATA.verifiedDate), num(OHA_DATA.roe));
     buildGrades(); renderMember(); renderOwner();
@@ -651,6 +661,107 @@ const I18N = {
     document.addEventListener("click", () => requestAnimationFrame(send));
     send();
   })();
+})();
+</script>
+<script>
+/* Giuliato e Battistin — Motion Kit (vanilla JS, nessun framework, nessuna richiesta esterna)
+   Due funzioni:
+   1) Curve di easing cubic-bezier calcolate in JS (stessa matematica della libreria bezier-easing).
+   2) Animazione dei totali: il numero scorre dal valore precedente al nuovo con easing premium.
+   Rispetta prefers-reduced-motion: in quel caso il valore viene impostato subito, senza animazione.
+*/
+(function () {
+  'use strict';
+
+  // --- Cubic bezier solver (Newton-Raphson con ripiego in bisezione) ---
+  function cubicBezier(x1, y1, x2, y2) {
+    var NEWTON_ITERATIONS = 4, NEWTON_MIN_SLOPE = 0.001,
+        SUBDIVISION_PRECISION = 0.0000001, SUBDIVISION_MAX_ITERATIONS = 10,
+        K_SPLINE_TABLE_SIZE = 11, K_SAMPLE_STEP_SIZE = 1.0 / (K_SPLINE_TABLE_SIZE - 1.0);
+    var sampleValues = new Float32Array(K_SPLINE_TABLE_SIZE);
+    function A(a1, a2) { return 1.0 - 3.0 * a2 + 3.0 * a1; }
+    function B(a1, a2) { return 3.0 * a2 - 6.0 * a1; }
+    function C(a1) { return 3.0 * a1; }
+    function calcBezier(t, a1, a2) { return ((A(a1, a2) * t + B(a1, a2)) * t + C(a1)) * t; }
+    function getSlope(t, a1, a2) { return 3.0 * A(a1, a2) * t * t + 2.0 * B(a1, a2) * t + C(a1); }
+    for (var i = 0; i < K_SPLINE_TABLE_SIZE; ++i) sampleValues[i] = calcBezier(i * K_SAMPLE_STEP_SIZE, x1, x2);
+    function getTForX(x) {
+      var intervalStart = 0.0, currentSample = 1;
+      while (currentSample !== K_SPLINE_TABLE_SIZE - 1 && sampleValues[currentSample] <= x) {
+        intervalStart += K_SAMPLE_STEP_SIZE; ++currentSample;
+      }
+      --currentSample;
+      var dist = (x - sampleValues[currentSample]) / (sampleValues[currentSample + 1] - sampleValues[currentSample]);
+      var guessForT = intervalStart + dist * K_SAMPLE_STEP_SIZE;
+      var initialSlope = getSlope(guessForT, x1, x2);
+      if (initialSlope >= NEWTON_MIN_SLOPE) {
+        for (var n = 0; n < NEWTON_ITERATIONS; ++n) {
+          var slope = getSlope(guessForT, x1, x2);
+          if (slope === 0.0) return guessForT;
+          guessForT -= (calcBezier(guessForT, x1, x2) - x) / slope;
+        }
+        return guessForT;
+      }
+      if (initialSlope === 0.0) return guessForT;
+      var a = intervalStart, b = intervalStart + K_SAMPLE_STEP_SIZE, t = guessForT, m = 0;
+      while (Math.abs(calcBezier(t, x1, x2) - x) > SUBDIVISION_PRECISION && ++m < SUBDIVISION_MAX_ITERATIONS) {
+        if (x > calcBezier(t, x1, x2)) a = t; else b = t;
+        t = (b - a) * 0.5 + a;
+      }
+      return t;
+    }
+    return function (x) {
+      if (x1 === y1 && x2 === y2) return x;
+      if (x === 0) return 0;
+      if (x === 1) return 1;
+      return calcBezier(getTForX(x), y1, y2);
+    };
+  }
+
+  // Curve del design system: uscita lunga e morbida, arrivo senza rimbalzi.
+  var EASE_PREMIUM = cubicBezier(0.22, 1, 0.36, 1);
+  var EASE_SOFT = cubicBezier(0.33, 1, 0.68, 1);
+
+  function reducedMotion() {
+    return typeof window !== 'undefined' && window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  /* animateNumber(el, to, options)
+     - el: elemento il cui testo mostra la cifra.
+     - to: valore numerico finale.
+     - options.format: funzione (numero) -> stringa; usare SEMPRE il formatter già presente nella pagina.
+     - options.duration: millisecondi (predefinito 650).
+     - options.from: valore di partenza; se assente, usa l'ultimo valore animato sull'elemento o 0.
+     Ogni nuova chiamata sullo stesso elemento annulla l'animazione precedente e riparte dal valore corrente. */
+  function animateNumber(el, to, options) {
+    if (!el) return;
+    options = options || {};
+    var format = options.format || function (v) { return String(Math.round(v)); };
+    var duration = options.duration || 650;
+    var from = (typeof options.from === 'number') ? options.from
+      : (typeof el._gbValue === 'number' ? el._gbValue : 0);
+    if (el._gbRaf) cancelAnimationFrame(el._gbRaf);
+    el._gbValue = to;
+    if (reducedMotion() || duration <= 0 || from === to) {
+      el.textContent = format(to);
+      return;
+    }
+    var start = null;
+    function step(ts) {
+      if (start === null) start = ts;
+      var p = Math.min((ts - start) / duration, 1);
+      var v = from + (to - from) * EASE_PREMIUM(p);
+      el.textContent = format(v);
+      if (p < 1) { el._gbRaf = requestAnimationFrame(step); }
+      else { el.textContent = format(to); el._gbRaf = null; }
+    }
+    el._gbRaf = requestAnimationFrame(step);
+  }
+
+  var api = { cubicBezier: cubicBezier, EASE_PREMIUM: EASE_PREMIUM, EASE_SOFT: EASE_SOFT, animateNumber: animateNumber };
+  if (typeof window !== 'undefined') window.GBMotion = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();
 </script>
 </body>

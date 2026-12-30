@@ -51,7 +51,12 @@ assert.equal(OHA.verdict(1600, 1600).state, "inside");
 // Integrità dati: tutti i gradi presenti una volta, tutti verificati
 const grades = OHA_DATA.bands.flatMap((b) => b.grades);
 assert.equal(new Set(grades).size, grades.length);
-assert.equal(grades.length, 9 + 5 + 10);
+assert.equal(grades.length, 9 + 5 + 10 + 3);
+// Gradi E (decisione Progetto 11): O-1E e O-2E nella fascia O1–O3, O-3E nella fascia O4
+assert.equal(OHA.bandForGrade("O-1E").id, "O1-O3");
+assert.equal(OHA.bandForGrade("O-2E").id, "O1-O3");
+assert.equal(OHA.bandForGrade("O-3E").id, "O4");
+assert.equal(OHA.check({ grade: "O-3E", hasDependents: true, rent: 1900, depositMonths: 1 }).verdict.cap, 2000);
 assert.ok(OHA_DATA.bands.every((b) => b.verified));
 
 // Utility stimate: scostamento visibile
@@ -59,11 +64,16 @@ const b = OHA.monthlyBudget({ rent: 1500, condo: 120, utilitiesEstimate: 300, ha
 assert.equal(b.utilityDelta, -1104);
 assert.equal(b.totalMonthly, 1920);
 
-// Termini vietati e riferimenti esterni ammessi (solo Google Fonts e pagine contatti)
+// Termini vietati e riferimenti esterni ammessi (Google Fonts, Cal.com, WhatsApp)
 assert.ok(!/free valuation|valutazione gratuita/i.test(html));
 const urls = [...html.matchAll(/https?:\/\/[^\s"'`)<]+/g)].map((m) => m[0]);
-const allowed = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|giuliatobattistin\.it\/(en\/contacts|it\/contatti))/;
+const allowed = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cal\.com\/marco-giuliato-rhqsn0\/primo-contatto-informativo$|wa\.me\/390444525447\?text=)/;
 assert.deepEqual(urls.filter((u) => !allowed.test(u)), []);
+// Chiusura: due azioni target=_top, nessun incorporamento, testo WhatsApp generico
+assert.equal((html.match(/id="cta-(cal|wa)"[^>]*target="_top"/g) || []).length, 2);
+assert.ok(!/<iframe/i.test(html));
+assert.ok(!/gratuit/i.test(html));
+assert.ok(html.includes(readFileSync(new URL("../motion-kit.js", import.meta.url), "utf8")));
 assert.ok(Buffer.byteLength(html) < 100 * 1024);
 
 console.log("OK: tutti i casi di prova superati");
